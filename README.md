@@ -45,6 +45,6 @@ orca plugin test .
 orca plugin dev load .
 ```
 
-Windows 原生插入辅助程序源码位于 `scripts/chat-insert.cs`（编译产物为 `bin/chat-insert.exe`）。
+Windows 原生插入辅助程序源码位于 `scripts/chat-insert.cs`，首次使用时由 Worker 自动调用 Windows 内置 `.NET csc.exe` 编译到用户临时目录缓存（仓库不包含预编译二进制文件）。
 
 [MIT](LICENSE)

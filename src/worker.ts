@@ -1,6 +1,6 @@
-import { execFile, spawn } from 'node:child_process'
+import { execFile, execFileSync, spawn } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { copyFileSync, existsSync, mkdirSync, readFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, renameSync, unlinkSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { delimiter, dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -37,27 +37,67 @@ function resolveOrcaCliBin(): string {
 
 const ORCA_BIN = resolveOrcaCliBin()
 const WORKER_DIR = dirname(fileURLToPath(import.meta.url))
-const CHAT_INSERT_SRC_BIN = join(WORKER_DIR, '..', 'bin', 'chat-insert.exe')
+const CHAT_INSERT_SRC = join(WORKER_DIR, '..', 'scripts', 'chat-insert.cs')
 let cachedHelperBin: string | null = null
 
+function findDotNetCsc(): { csc: string; wpfDir: string } | null {
+  const winDir = process.env.SystemRoot || process.env.WINDIR || 'C:\\Windows'
+  for (const arch of ['Framework64', 'Framework']) {
+    const base = join(winDir, 'Microsoft.NET', arch, 'v4.0.30319')
+    const csc = join(base, 'csc.exe')
+    const wpfDir = join(base, 'WPF')
+    if (existsSync(csc) && existsSync(wpfDir)) return { csc, wpfDir }
+  }
+  return null
+}
+
 function resolveRunnableHelper(): string | null {
-  if (process.platform !== 'win32' || !existsSync(CHAT_INSERT_SRC_BIN)) return null
+  if (process.platform !== 'win32' || !existsSync(CHAT_INSERT_SRC)) return null
   if (cachedHelperBin && existsSync(cachedHelperBin)) return cachedHelperBin
   try {
     const hash = createHash('sha256')
-      .update(readFileSync(CHAT_INSERT_SRC_BIN))
+      .update(readFileSync(CHAT_INSERT_SRC))
       .digest('hex')
       .slice(0, 12)
     const dir = join(tmpdir(), 'orca-prompt-templates')
     mkdirSync(dir, { recursive: true })
     const dest = join(dir, `chat-insert-${hash}.exe`)
-    if (!existsSync(dest)) {
-      copyFileSync(CHAT_INSERT_SRC_BIN, dest)
+    if (existsSync(dest)) {
+      cachedHelperBin = dest
+      return dest
     }
-    cachedHelperBin = dest
-    return dest
+    const toolchain = findDotNetCsc()
+    if (!toolchain) return null
+    const part = join(dir, `chat-insert-${hash}.${process.pid}.tmp.exe`)
+    try {
+      execFileSync(
+        toolchain.csc,
+        [
+          '/nologo',
+          '/optimize+',
+          '/platform:x64',
+          `/lib:${toolchain.wpfDir}`,
+          `/out:${part}`,
+          '/r:UIAutomationClient.dll',
+          '/r:UIAutomationTypes.dll',
+          '/r:WindowsBase.dll',
+          CHAT_INSERT_SRC
+        ],
+        { timeout: 15000, windowsHide: true, env: childEnv() }
+      )
+      if (!existsSync(dest)) {
+        renameSync(part, dest)
+      } else {
+        try { unlinkSync(part) } catch {}
+      }
+      cachedHelperBin = dest
+      return dest
+    } catch {
+      try { unlinkSync(part) } catch {}
+      return null
+    }
   } catch {
-    return CHAT_INSERT_SRC_BIN
+    return null
   }
 }
 
