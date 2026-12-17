@@ -1,0 +1,59 @@
+{
+  "manifestVersion": 2,
+  "id": "prompt-templates",
+  "name": "提示词模板",
+  "version": "1.0.0",
+  "description": "Search, number, manage, and send reusable prompts to Orca built-in Chat and terminals.",
+  "engines": {
+    "orca": ">=1.4.291"
+  },
+  "execution": "trusted-worker",
+  "pluginApi": 1,
+  "main": "src/worker.ts",
+  "contributes": {
+    "panels": [
+      {
+        "id": "prompt-templates",
+        "title": "提示词模板",
+        "icon": "file-text",
+        "entry": "panel/index.html",
+        "ui": "html",
+        "whenHidden": "keep"
+      }
+    ],
+    "commands": [
+      {
+        "id": "prompt-templates.open",
+        "title": "打开提示词模板",
+        "when": "global"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "prompt-templates.open",
+        "key": "Alt+P",
+        "when": "global"
+      }
+    ],
+    "statusBarItems": [
+      {
+        "id": "prompt-templates-bar",
+        "text": "提示词",
+        "icon": "file-text",
+        "tooltip": "打开提示词模板 (Alt+P)",
+        "command": "prompt-templates.open"
+      }
+    ]
+  },
+  "capabilities": [
+    {
+      "kind": "storage:own"
+    },
+    {
+      "kind": "workspace:read"
+    },
+    {
+      "kind": "terminal:send"
+    }
+  ]
+}
