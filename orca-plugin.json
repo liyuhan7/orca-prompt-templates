@@ -2,8 +2,25 @@
   "manifestVersion": 2,
   "id": "prompt-templates",
   "name": "提示词模板",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Search, number, manage, and send reusable prompts to Orca built-in Chat and terminals.",
+  "cover": {
+    "path": "images/cover.png",
+    "alt": "Prompt Templates plugin cover showing numbered prompts and Alt+P shortcut flowing into an Orca chat composer"
+  },
+  "screenshots": [
+    {
+      "path": "images/picker.png",
+      "alt": "Prompt Templates picker sidebar beside an Orca Chat workspace with a template inserted into the composer",
+      "caption": "快捷选用：搜索、标签筛选、固定序号直发与一键插入当前 Chat 输入框",
+      "theme": "light"
+    },
+    {
+      "path": "images/manage.png",
+      "alt": "Prompt Templates management view in light and dark themes showing drag-and-drop cards, multi-select tags, and Excel import/export",
+      "caption": "模板管理：深浅主题自适应、拖拽排序、多选标签与 Excel 导入导出"
+    }
+  ],
   "engines": {
     "orca": ">=1.4.291"
   },

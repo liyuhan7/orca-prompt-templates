@@ -2,6 +2,14 @@
 
 适用于 **Orca**（内置 Chat 对话框与终端 Agent）的提示词模板库插件，功能完整复刻 [`zxd-666/codexhost-prompt-templates`](https://github.com/zxd-666/codexhost-prompt-templates)，界面自动跟随 Orca 当前深/浅色主题。
 
+![Prompt Templates Cover](images/cover.png)
+
+## 界面预览
+
+| 快捷选用与一键插入 Chat | 模板管理与深浅色主题自适应 |
+| :---: | :---: |
+| ![快捷选用](images/picker.png) | ![模板管理](images/manage.png) |
+
 ## 安装
 
 ### 方式一：Orca CLI（推荐）
